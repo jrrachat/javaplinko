@@ -20,7 +20,6 @@ public class plinko extends JPanel implements ActionListener, KeyListener {
             this.y = y;
             this.vx = 0;
             this.vy = 0;
-            // Generate a random bright color
             this.color = Color.getHSBColor((float) Math.random(), 0.85f, 0.9f);
         }
     }
@@ -65,7 +64,6 @@ public class plinko extends JPanel implements ActionListener, KeyListener {
             }
         }
         
-        // Setup focus properties and register key listeners
         setFocusable(true);
         requestFocusInWindow();
         addKeyListener(this);
@@ -87,7 +85,6 @@ public class plinko extends JPanel implements ActionListener, KeyListener {
         g2d.setFont(new Font("Arial", Font.BOLD, 20));
         g2d.drawString("SCORE: " + totalPoints, 15, 35);
 
-        // Upgrade box remains UI element (Spacebar is used to buy it or drop balls)
         g2d.setColor(totalPoints >= upgradeCost ? Color.GREEN : Color.RED);
         g2d.fillRect(320, 15, 160, 30);
         g2d.setColor(Color.BLACK);
@@ -114,7 +111,6 @@ public class plinko extends JPanel implements ActionListener, KeyListener {
             g2d.fillOval(peg.x - PEG_RADIUS, peg.y - PEG_RADIUS, PEG_RADIUS * 2, PEG_RADIUS * 2);
         }
 
-        // Render every active ball with its uniquely cycling random color instance
         for (Ball ball : activeBalls) {
             g2d.setColor(ball.color);
             g2d.fillOval((int)(ball.x - BALL_RADIUS), (int)(ball.y - BALL_RADIUS), (int)BALL_RADIUS * 2, (int)BALL_RADIUS * 2);
@@ -122,7 +118,6 @@ public class plinko extends JPanel implements ActionListener, KeyListener {
             g2d.drawOval((int)(ball.x - BALL_RADIUS), (int)(ball.y - BALL_RADIUS), (int)BALL_RADIUS * 2, (int)BALL_RADIUS * 2);
         }
         
-        // Top instruction prompt
         g2d.setColor(Color.DARK_GRAY);
         g2d.setFont(new Font("Arial", Font.PLAIN, 11));
         g2d.drawString("Press [SPACE] to drop a ball. Press [U] to purchase upgrade.", 15, 53);
@@ -137,7 +132,6 @@ public class plinko extends JPanel implements ActionListener, KeyListener {
         double delta = updateLength / OPTIMAL_TIME;
         if (delta > 3.0) delta = 3.0; 
 
-        // 1. Update Physics and Peg Collisions
         for (Ball ball : activeBalls) {
             ball.vy += GRAVITY * delta;
             ball.x += ball.vx * delta;
@@ -161,7 +155,6 @@ public class plinko extends JPanel implements ActionListener, KeyListener {
             }
         }
 
-        // 2. Ball-to-Ball Elastic Physics Collisions
         List<Ball> ballList = new ArrayList<>(activeBalls);
         for (int i = 0; i < ballList.size(); i++) {
             for (int j = i + 1; j < ballList.size(); j++) {
@@ -176,7 +169,6 @@ public class plinko extends JPanel implements ActionListener, KeyListener {
                 if (distance < minDist) {
                     if (distance == 0) distance = 0.1;
 
-                    // Push balls apart to completely prevent sticking overlap
                     double overlap = minDist - distance;
                     double nx = dx / distance;
                     double ny = dy / distance;
@@ -186,12 +178,11 @@ public class plinko extends JPanel implements ActionListener, KeyListener {
                     b2.x += nx * overlap * 0.5;
                     b2.y += ny * overlap * 0.5;
 
-                    // Elastic impulse velocity vector math exchange
                     double kx = b1.vx - b2.vx;
                     double ky = b1.vy - b2.vy;
                     double p = nx * kx + ny * ky;
 
-                    if (p > 0) { // Moving towards each other
+                    if (p > 0) { 
                         b1.vx -= p * nx * BOUNCE_REDUCTION;
                         b1.vy -= p * ny * BOUNCE_REDUCTION;
                         b2.vx += p * nx * BOUNCE_REDUCTION;
@@ -201,7 +192,6 @@ public class plinko extends JPanel implements ActionListener, KeyListener {
             }
         }
 
-        // 3. Score Detection and Floor Boundaries
         for (Ball ball : activeBalls) {
             if (ball.y >= 350 - BALL_RADIUS) {
                 int slotIndex = (int) (ball.x / SLOT_WIDTH);
@@ -217,38 +207,11 @@ public class plinko extends JPanel implements ActionListener, KeyListener {
     }
 
     @Override
-    public void keyPressed(KeyEvent e) {
-        if (e.getKeyCode() == KeyEvent.VK_SPACE) {
-            // Drop a randomized position ball from top when pressing spacebar
-            double randomX = 200 + (Math.random() * 100); 
-            activeBalls.add(new Ball(randomX, 40));
-        } else if (e.getKeyCode() == KeyEvent.VK_U) {
-            // Process updates using the U key link mapping
-            if (totalPoints >= upgradeCost) {
-                totalPoints -= upgradeCost;
-                multiplier++;
-                upgradeCost *= 2;
-            }
-        }
-    }
+    public void keyTyped(KeyEvent e) {}
 
-    @Override public void keyReleased(KeyEvent e) {}
-    @Override public void keyTyped(KeyEvent e) {}
+    @Override
+    public void keyPressed(KeyEvent e) {}
 
-    public static void main(String[] args) {
-        try {
-            System.setProperty("sun.java2d.opengl", "true");
-        } catch (Exception e) {}
-
-        JFrame frame = new JFrame("Java Swing Plinko");
-        plinko panel = new plinko();
-        
-        panel.setPreferredSize(new Dimension(500, 400));
-        frame.add(panel);
-        
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.pack();
-        frame.setLocationRelativeTo(null); 
-        frame.setVisible(true);
-    }
+    @Override
+    public void keyReleased(KeyEvent e) {}
 }
